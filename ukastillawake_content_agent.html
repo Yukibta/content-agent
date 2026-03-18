@@ -1,0 +1,392 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;1,300&family=Inter:wght@300;400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .agent-wrap {
+    font-family: 'Inter', sans-serif;
+    background: #232517;
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .agent-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 1.75rem;
+    border-bottom: 0.5px solid rgba(240,237,210,0.12);
+    padding-bottom: 1.25rem;
+  }
+
+  .agent-header h1 {
+    font-family: 'Source Serif 4', serif;
+    font-weight: 300;
+    font-size: 18px;
+    color: #F0EDD2;
+    letter-spacing: 0.02em;
+  }
+
+  .agent-header span {
+    font-size: 11px;
+    color: #876E50;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .field-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #876E50;
+    margin-bottom: 8px;
+  }
+
+  .field-group {
+    margin-bottom: 1.25rem;
+  }
+
+  textarea, select {
+    width: 100%;
+    background: rgba(240,237,210,0.05);
+    border: 0.5px solid rgba(240,237,210,0.15);
+    border-radius: 8px;
+    color: #F0EDD2;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 12px 14px;
+    resize: none;
+    transition: border-color 0.2s;
+    outline: none;
+    appearance: none;
+  }
+
+  textarea::placeholder { color: rgba(240,237,210,0.3); }
+  textarea:focus, select:focus { border-color: rgba(210,176,140,0.5); }
+
+  select option { background: #232517; color: #F0EDD2; }
+
+  .type-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .type-btn {
+    background: rgba(240,237,210,0.04);
+    border: 0.5px solid rgba(240,237,210,0.12);
+    border-radius: 8px;
+    color: rgba(240,237,210,0.55);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    padding: 10px 6px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.18s;
+    line-height: 1.4;
+  }
+
+  .type-btn:hover { border-color: rgba(210,176,140,0.35); color: #D2B08C; }
+
+  .type-btn.selected {
+    background: rgba(135,110,80,0.18);
+    border-color: #876E50;
+    color: #D2B08C;
+  }
+
+  .generate-btn {
+    width: 100%;
+    background: rgba(135,110,80,0.2);
+    border: 0.5px solid #876E50;
+    border-radius: 8px;
+    color: #D2B08C;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    padding: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 0.5rem;
+  }
+
+  .generate-btn:hover { background: rgba(135,110,80,0.32); }
+  .generate-btn:active { transform: scale(0.99); }
+  .generate-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .output-area {
+    margin-top: 1.5rem;
+    border-top: 0.5px solid rgba(240,237,210,0.1);
+    padding-top: 1.5rem;
+    display: none;
+  }
+
+  .output-area.visible { display: block; }
+
+  .output-tab-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1rem;
+  }
+
+  .output-tab {
+    background: none;
+    border: 0.5px solid rgba(240,237,210,0.12);
+    border-radius: 6px;
+    color: rgba(240,237,210,0.4);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .output-tab.active {
+    border-color: #876E50;
+    color: #D2B08C;
+    background: rgba(135,110,80,0.12);
+  }
+
+  .output-block {
+    background: rgba(240,237,210,0.04);
+    border: 0.5px solid rgba(240,237,210,0.1);
+    border-radius: 8px;
+    padding: 1rem 1.125rem;
+    color: #F0EDD2;
+    font-size: 14px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    min-height: 80px;
+    display: none;
+    position: relative;
+  }
+
+  .output-block.active { display: block; }
+
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(135,110,80,0.15);
+    border: 0.5px solid rgba(135,110,80,0.3);
+    border-radius: 5px;
+    color: #876E50;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { background: rgba(135,110,80,0.28); color: #D2B08C; }
+
+  .loading-dot {
+    display: inline-block;
+    width: 5px; height: 5px;
+    background: #876E50;
+    border-radius: 50%;
+    animation: pulse 1.2s ease-in-out infinite;
+    margin: 0 2px;
+  }
+
+  .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes pulse {
+    0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1); }
+  }
+
+  .hashtag-section {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 0.5px solid rgba(240,237,210,0.08);
+  }
+
+  .hashtag-label {
+    font-size: 10px;
+    color: #876E50;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .hashtag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .hashtag-pill {
+    background: rgba(135,110,80,0.12);
+    border: 0.5px solid rgba(135,110,80,0.25);
+    border-radius: 4px;
+    color: #876E50;
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+</style>
+
+<div class="agent-wrap">
+  <div class="agent-header">
+    <h1>@ukastillawake</h1>
+    <span>content agent</span>
+  </div>
+
+  <div class="field-group">
+    <div class="field-label">your raw idea</div>
+    <textarea id="raw-idea" rows="3" placeholder="drop a thought, feeling, or fragment — even a single sentence..."></textarea>
+  </div>
+
+  <div class="field-group">
+    <div class="field-label">content type</div>
+    <div class="type-grid">
+      <button class="type-btn selected" data-type="single">single post</button>
+      <button class="type-btn" data-type="carousel">carousel</button>
+      <button class="type-btn" data-type="product">product mention</button>
+    </div>
+  </div>
+
+  <button class="generate-btn" id="gen-btn" onclick="generate()">generate content ↗</button>
+
+  <div class="output-area" id="output-area">
+    <div class="output-tab-row">
+      <button class="output-tab active" data-tab="0" onclick="switchTab(0)">option 1</button>
+      <button class="output-tab" data-tab="1" onclick="switchTab(1)">option 2</button>
+      <button class="output-tab" data-tab="2" onclick="switchTab(2)">option 3</button>
+      <button class="output-tab" data-tab="3" onclick="switchTab(3)">visual note</button>
+    </div>
+    <div class="output-block active" id="out-0"><button class="copy-btn" onclick="copyOut(0)">copy</button><span class="content"></span></div>
+    <div class="output-block" id="out-1"><button class="copy-btn" onclick="copyOut(1)">copy</button><span class="content"></span></div>
+    <div class="output-block" id="out-2"><button class="copy-btn" onclick="copyOut(2)">copy</button><span class="content"></span></div>
+    <div class="output-block" id="out-3"><button class="copy-btn" onclick="copyOut(3)">copy</button><span class="content"></span>
+      <div class="hashtag-section" id="hashtag-section" style="display:none;">
+        <div class="hashtag-label">hashtags</div>
+        <div class="hashtag-row" id="hashtag-row"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedType = 'single';
+let outputs = ['','','',''];
+let currentTab = 0;
+
+document.querySelectorAll('.type-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedType = btn.dataset.type;
+  });
+});
+
+function switchTab(i) {
+  currentTab = i;
+  document.querySelectorAll('.output-tab').forEach((t,idx) => t.classList.toggle('active', idx===i));
+  document.querySelectorAll('.output-block').forEach((b,idx) => b.classList.toggle('active', idx===i));
+}
+
+function copyOut(i) {
+  const text = document.querySelector(`#out-${i} .content`).innerText;
+  navigator.clipboard.writeText(text).catch(()=>{});
+  const btn = document.querySelector(`#out-${i} .copy-btn`);
+  btn.textContent = 'copied';
+  setTimeout(()=>{ btn.textContent = 'copy'; }, 1500);
+}
+
+function showLoading() {
+  for(let i=0;i<4;i++) {
+    const el = document.querySelector(`#out-${i} .content`);
+    el.innerHTML = '<span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span>';
+  }
+  document.getElementById('hashtag-section').style.display = 'none';
+  document.getElementById('output-area').classList.add('visible');
+  switchTab(0);
+}
+
+async function generate() {
+  const idea = document.getElementById('raw-idea').value.trim();
+  if(!idea) return;
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  showLoading();
+
+  const typeInstructions = {
+    single: 'Write 3 caption variants for a single Instagram post. Each should be 3–6 lines, end with a short reflective question or quiet close.',
+    carousel: 'Write a carousel outline: a hook slide title, 4–5 slide titles with one-line descriptions each, and a closing slide. Then write 3 opening caption variants.',
+    product: 'Write 3 caption variants that naturally weave in one of these products: "Tide Ritual Kit" (a digital ritual/reflection product) or "Stoic Monthly Reset" (a monthly reflection template). Keep it soft and non-pushy.'
+  };
+
+  const prompt = `You are the content generation agent for @ukastillawake — a calm, philosophical Instagram account for late-night thinkers. 
+
+Brand voice: stoic, reflective, quiet, cinematic. Never motivational-poster energy. Write like someone thinking out loud at 1am.
+Content pillars: stoic philosophy, quiet routines, late-night stillness, slow living, inner work.
+Aesthetic: warm, dim, deliberate. Think amber lamplight not neon.
+Tone: intimate, unhurried, slightly literary. Use short sentences. Allow space.
+
+User's raw idea: "${idea}"
+Content type: ${selectedType}
+
+${typeInstructions[selectedType]}
+
+After the 3 caption variants, add a "visual direction" note (2–3 sentences describing the ideal shot/aesthetic for this post — lighting, mood, framing).
+
+Then add a hashtag set of 12–18 hashtags: mix of niche (#stoicdaily, #slowliving, #latenightroutine, #quietmorning, #philosophyoflife) and slightly broader reach tags. No spaces between hashtags.
+
+Format your response as valid JSON only, no markdown, no backticks:
+{
+  "caption1": "...",
+  "caption2": "...",
+  "caption3": "...",
+  "visual": "...",
+  "hashtags": ["#tag1","#tag2",...]
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    const raw = data.content.map(c => c.text || '').join('').replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(raw);
+
+    const captions = [parsed.caption1, parsed.caption2, parsed.caption3];
+    for(let i=0;i<3;i++) {
+      document.querySelector(`#out-${i} .content`).textContent = captions[i] || '';
+    }
+
+    document.querySelector('#out-3 .content').textContent = parsed.visual || '';
+
+    const hashRow = document.getElementById('hashtag-row');
+    hashRow.innerHTML = '';
+    if(parsed.hashtags && parsed.hashtags.length) {
+      parsed.hashtags.forEach(h => {
+        const pill = document.createElement('span');
+        pill.className = 'hashtag-pill';
+        pill.textContent = h;
+        hashRow.appendChild(pill);
+      });
+      document.getElementById('hashtag-section').style.display = 'block';
+    }
+
+  } catch(e) {
+    document.querySelector('#out-0 .content').textContent = 'Something went wrong — try again.';
+    for(let i=1;i<4;i++) document.querySelector(`#out-${i} .content`).textContent = '';
+  }
+
+  btn.disabled = false;
+}
+</script>
